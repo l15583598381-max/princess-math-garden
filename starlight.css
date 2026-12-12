@@ -1,0 +1,166 @@
+/* Full-screen stage. Keep the two card faces in the same 3D space throughout. */
+#panel.ceremony{
+ --unit:min(64vw,37vh,310px);
+ --center:47%;
+ --ink-light:#fff2bd;
+ --light:#9bdfff;
+ --halo:#47b7ff77;
+ --midnight:#140f44;
+ width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;
+ margin:0;padding:0;border:none;border-radius:0;overflow:hidden;isolation:isolate;
+ background:radial-gradient(ellipse at 50% 47%,#8d58df 0%,#4f2699 26%,transparent 58%),
+  radial-gradient(ellipse at 30% 109%,#9b409d 0%,transparent 42%),
+  radial-gradient(ellipse at 84% 16%,#39217b 0%,transparent 41%),
+  linear-gradient(155deg,#0d0a2c,#241153 58%,#150e40);
+ color:#fff;box-shadow:none;animation:nightIn .28s ease-out;
+ touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+@supports(height:100dvh){#panel.ceremony{--unit:min(64vw,37dvh,310px)}}
+#panel.ceremony.rarity1{--light:#ffb8dd;--halo:#ff63c99c}
+#panel.ceremony.rarity2{--light:#ffec85;--halo:#ffad46a6}
+@keyframes nightIn{from{opacity:.1}}
+#panel.ceremony::backdrop{background:#130a37ca;backdrop-filter:none}
+.ceremony #close{top:max(15px,env(safe-area-inset-top));right:16px;background:#fff2;color:#fff;border:1px solid #fff5}
+.ceremony #heading,.ceremony .reading,.ceremony #rewardActions{
+ position:absolute;left:0;width:100%;margin:0;z-index:6;pointer-events:none;
+}
+.ceremony #heading{
+ bottom:calc(100% - var(--center) + var(--unit) * .85);
+ font-weight:900;font-size:clamp(23px,7.3vw,34px);letter-spacing:.06em;
+ color:var(--ink-light);text-shadow:0 2px 0 #ab4a80,0 0 14px #f99085aa;
+}
+.ceremony #heading:before,.ceremony #heading:after{
+ content:'✦';display:inline-block;vertical-align:10%;padding:0 .55em;font-size:.7em;color:#fff;
+}
+.ceremony #heading:after{transform:rotate(15deg)}
+.ceremony.draw #heading{animation:greet 3.04s both}
+@keyframes greet{
+ 0%{opacity:0;transform:translateY(10px) scale(.75)}
+ 14%{transform:translateY(0) scale(1.08);opacity:1}
+ 22%,63%{transform:none;opacity:1}
+ 75%,100%{opacity:0;transform:translateY(-14px)}
+}
+.ceremony.reveal #heading{animation:arrival .42s both}
+.ceremony .reading{
+ top:calc(var(--center) + var(--unit) * .775);
+ font-size:clamp(16px,4.6vw,21px);font-weight:700;letter-spacing:.09em;
+ line-height:1.5;color:#f9e6ff;text-shadow:0 1px 6px #37155a,0 1px 3px #260e5c;
+}
+.ceremony .reading:before{content:'';position:absolute;inset:-6px 0;z-index:-1;background:radial-gradient(ellipse closest-side,#29105cdd 20%,transparent 100%)}
+.enigma,.catalogue{display:block}
+.enigma{animation:suspense 2.2s both}
+.catalogue{position:absolute;inset:0;color:#fff1c5;animation:arrival .4s 2.72s both}
+@keyframes suspense{0%,12%,100%{opacity:0}28%,86%{opacity:1}}
+.ceremony #rewardActions{
+ top:calc(var(--center) + var(--unit) * .775 + 44px);
+ display:flex;flex-direction:column;align-items:center;gap:7px;
+}
+.ceremony #rewardActions button{pointer-events:auto;margin:0}
+.ceremony #rewardActions .primary{
+ --light:#ffc1e2;--dark:#e75ba7;--edge:#a32674;
+ background:linear-gradient(#ff99cd,#e5449a);color:white;border:2px solid #ffdfa6;
+ text-shadow:0 2px 2px #97266599;min-width:min(65vw,259px);min-height:52px;
+ box-shadow:inset 0 3px 0 #ffffff66,0 4px 0 #9d2263,0 0 23px #ff8edd6b;
+}
+.ceremony #rewardActions .quiet{color:white;font-size:17px;padding:0 28px}
+.ceremony.reveal #rewardActions{animation:arrival .3s both}
+@keyframes arrival{from{opacity:0;transform:translateY(8px) scale(.86)}to{opacity:1;transform:none}}
+#stardust,#comets{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stardust{z-index:1}
+#comets{z-index:5}
+.ceremony .treasure,.eclipse,.flare{
+ position:absolute;top:var(--center);left:50%;transform:translate(-50%,-50%);pointer-events:none;
+}
+.ceremony .treasure{
+ width:var(--unit);height:calc(var(--unit)*4/3);aspect-ratio:3/4;
+ perspective:1000px;z-index:3;animation:none;margin:0;
+}
+.eclipse{
+ width:calc(var(--unit)*1.91);aspect-ratio:1;z-index:2;
+ background:radial-gradient(closest-side,var(--halo),transparent 99%);border-radius:50%;
+}
+.eclipse svg,.beams{position:absolute;inset:0;width:100%;height:100%}
+.eclipse svg{animation:orbit 29s linear infinite;opacity:.54}
+@keyframes orbit{from{transform:rotate(-15deg)}to{transform:rotate(345deg)}}
+.beams{
+ inset:-25%;width:150%;height:150%;
+ background:repeating-conic-gradient(#fff0 0deg,#f9d6ff77 2deg,#fff0 4deg,#fff0 13deg,#fff4cb55 17deg,#fff0 18deg,#fff0 26deg);
+ -webkit-mask-image:radial-gradient(circle closest-side,black 0%,#000b 40%,transparent 95%);
+ mask-image:radial-gradient(circle closest-side,black 0%,#000b 40%,transparent 95%);
+ opacity:.42;animation:rays 3.6s ease-out both;
+}
+@keyframes rays{0%{transform:scale(.42) rotate(0);opacity:0}26%{opacity:.7}53%{transform:scale(.7) rotate(33deg);opacity:.2}69%{transform:scale(1.3) rotate(54deg);opacity:1}100%{transform:rotate(66deg);opacity:.5}}
+.flare{
+ width:calc(var(--unit)*2.3);aspect-ratio:1;z-index:4;border-radius:50%;
+ background:radial-gradient(circle closest-side,#fff 4%,#fff8d8dd 14%,var(--halo) 38%,transparent 80%);
+ opacity:0;animation:openSeal .69s 1.85s both;
+}
+.flare:before,.flare:after{
+ content:'';position:absolute;inset:49% 0;background:linear-gradient(90deg,transparent,#fff7b4,#fff,#fff7b4,transparent);border-radius:50%;
+ transform:scaleY(.25);
+}
+.flare:after{transform:rotate(90deg) scaleY(.25)}
+@keyframes openSeal{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.05)}
+ 48%{opacity:.96;transform:translate(-50%,-50%) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1.16)}
+}
+.seal,.turntable,.portrait{position:absolute;inset:0;border-radius:7% / 5.25%}
+.seal{
+ background:#522996 url(./starseal.webp) center/100% 100% no-repeat;
+ box-shadow:inset 0 0 0 2px #ffe594,0 8px 20px #1603379e,0 0 12px #ffdc7ba8;overflow:hidden;
+}
+.seal:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 34%,#fff1b873 43%,#fff 50%,#fff2d958 54%,transparent 66%);mix-blend-mode:screen;animation:shine 1.8s .76s both}
+.turntable{transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:rotateY(180deg);animation:chosen 3.04s linear both}
+.cover,.portrait{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cover{transform:translateZ(1px)}
+.portrait{transform:rotateY(180deg) translateZ(1px)}
+.shadowLeft,.shadowRight{--dir:-1;opacity:0;animation:shuffle 1.64s both}
+.shadowRight{--dir:1}
+@keyframes shuffle{
+ 0%{opacity:0;transform:translateY(95%) scale(.14) rotate(-72deg)}
+ 18%{opacity:1;transform:translateY(4%) scale(.43) rotate(0)}
+ 41%{transform:translateX(calc(var(--dir)*40%)) translateY(4%) rotate(calc(var(--dir)*22deg)) scale(.51)}
+ 60%{transform:translateX(calc(var(--dir)*41%)) translateY(5%) rotate(calc(var(--dir)*17deg)) scale(.51);opacity:1}
+ 83%{transform:translateX(calc(var(--dir)*33%)) translateY(1%) rotate(calc(var(--dir)*13deg)) scale(.48);opacity:.97}
+ 100%{transform:translateY(0) rotate(0deg) scale(.16);opacity:0}
+}
+@keyframes chosen{
+ 0%{transform:translateY(91%) rotateZ(-68deg) rotateY(-65deg) scale(.12)}
+ 12%{transform:translateY(-3%) rotateZ(6deg) rotateY(9deg) scale(.61)}
+ 20%{transform:translateY(-2%) rotateZ(-2deg) rotateY(-3deg) scale(.56)}
+ 32%{transform:translateY(-4%) rotateZ(0) rotateY(0) scale(.59)}
+ 39%{transform:translateY(-5%) rotateZ(-4deg) rotateY(-12deg) scale(.57)}
+ 49%{transform:translateY(-2%) rotateZ(3deg) rotateY(10deg) scale(.98)}
+ 55%{transform:translateY(0) rotateZ(0) rotateY(0) scale(.94)}
+ 62%{transform:translateY(-1%) rotateZ(-3deg) rotateY(-12deg) scale(.94)}
+ 68%{transform:translateY(0) rotateZ(-1deg) rotateY(24deg) scale(.96)}
+ 73%{transform:translateY(0) rotateZ(3deg) rotateY(90deg) scale(1.02)}
+ 80%{transform:translateY(-2%) rotateZ(2deg) rotateY(170deg) scale(1.07)}
+ 86%{transform:translateY(-2%) rotateZ(0) rotateY(189deg) scale(1.045)}
+ 95%{transform:translateY(0) rotateZ(0) rotateY(178deg) scale(.995)}
+ 100%{transform:translateY(0) rotateZ(0) rotateY(180deg) scale(1)}
+}
+.ceremony .portrait .big{box-shadow:0 0 15px var(--light),0 0 38px var(--halo)}
+.ceremony .portrait .gloss{animation-delay:2.49s}
+.ceremony.reveal .turntable{animation:none;transform:rotateY(180deg)}
+.ceremony.reveal .shadowLeft,.ceremony.reveal .shadowRight,.ceremony.reveal .enigma,.ceremony.reveal .cover{display:none}
+.ceremony.reveal .reading{height:1.5em}
+@media(max-height:650px){
+ #panel.ceremony{--center:43%;--unit:min(60vw,33vh)}
+ .ceremony #rewardActions{top:calc(var(--center) + var(--unit)*.775 + 32px)}
+ .ceremony #rewardActions .primary{min-height:45px}
+ .ceremony .reading{font-size:15px}
+}
+@media(max-height:480px){
+ #panel.ceremony{--center:46%;--unit:35vh}
+ .ceremony #rewardActions{flex-direction:row;justify-content:center;gap:12px}
+ .ceremony #rewardActions .primary{min-width:130px;font-size:16px;min-height:40px}
+ .ceremony #rewardActions .quiet{padding:0 10px}
+ .ceremony #heading{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ #panel.ceremony,#panel.ceremony *{animation:none!important}
+ .shadowLeft,.shadowRight,.cover,.flare,.enigma{display:none}
+}
+

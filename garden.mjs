@@ -1,5 +1,6 @@
 import {createLocalApi} from './garden-api.mjs';
 import {series,names,size,pool,choices} from './deck.mjs';
+import {playStars,starStage} from './starlight.mjs';
 
 const $=id=>document.getElementById(id);
 const key='princess-pages-', profile=key+'player-v1', settings=key+'settings-v2';
@@ -53,12 +54,12 @@ function panel(title,html,style=''){
  $('heading').textContent=title;
  content.innerHTML=html;
  dialog.className=style;
- $('close').hidden=style==='draw';
+ $('close').hidden=dialog.classList.contains('draw');
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
 function close(){
- if(dialog.className==='draw')return;
+ if(dialog.classList.contains('draw'))return;
  content.querySelector('video')?.pause();
  dialog.close();content.replaceChildren();
 }
@@ -94,33 +95,52 @@ $('answers').onclick=async e=>{
  }
  $('result').textContent=button.textContent;
  chime([523,659,784]);
- draw();
+ await draw();
 };
 $('hint').onclick=()=>{
  const {a,b,op}=question;
  $('tip').textContent=op==='+'?'从 '+a+' 开始，往后数 '+b+' 个数。':op==='−'?'有 '+a+' 颗星，拿走 '+b+' 颗，还剩几颗？':'有 '+b+' 组，每组 '+a+' 颗星，一共有几颗？';
 };
-function draw(){
+async function draw(){
+ locked=true;
  const id=me.unopened;
- const n=(me.correct-1)%size+1;
- panel('答对啦！','<button id="flip" class="back"><span>✦</span><svg viewBox="0 0 100 88"><path d="M15 65 6 21 32 40 50 9 68 40 94 21 85 65Z M17 73H83V81H17Z"/><circle cx="50" cy="48" r="8" fill="#ec73ab"/></svg><b>点我翻开</b><span>✦</span></button><p>第 '+n+' 张 · 本轮不重复</p>','draw');
- $('flip').onclick=async()=>{
-  $('flip').disabled=true;
-  chime([523,659,784,1047,1319]);
+ const tier=Number(id[0]),milestone=me.correct%10===0;
+ const number=pool.indexOf(id)+1;
+ const intro='答对啦！';
+ const title=me.correct%size===0?'集齐 48 位公主啦！':milestone?'收到公主来信啦！':['蓝晶闪耀','蔷薇绽放','炫彩降临'][tier];
+ const details=series[tier]+'卡　✦　编号 '+String(number).padStart(2,'0');
+ const actions=(milestone?'<button class="primary" id="watch">▶ 看公主来信</button>':'')+
+  '<button class="'+(milestone?'quiet':'primary')+'" id="continue">下一题</button>';
+ panel(intro,starStage(art(id,true),details),'draw ceremony rarity'+tier);
+ const done=()=>{
+  dialog.classList.replace('draw','reveal');
+  $('close').hidden=false;
+  $('heading').textContent=title;
+  $('rewardActions').innerHTML=actions;
+  $('rewardActions').removeAttribute('aria-hidden');
+  $('prize').removeAttribute('aria-hidden');
+  $('continue').onclick=close;
+  if(milestone)$('watch').onclick=()=>watch((me.correct/10-1)%3);
+ };
+ try{
+  await playStars(dialog,tier,sound?ctx:null);
+ }catch(e){console.warn('动画已跳过',e);}
+ try{
   me={...me,...await call('reveal',{id})};
   update();await next();
-  showCard(id,true);
- };
+ }catch(e){
+  failure(e);
+ }finally{
+  done();
+  if(locked){$('continue').textContent='重新加载';$('continue').onclick=()=>location.reload();}
+ }
 }
-function showCard(id,earned=false){
- const i=pool.indexOf(id),milestone=earned&&me.correct%10===0;
- const full=earned&&me.correct%size===0;
- panel(full?'集齐 48 位公主啦！':earned?(me.correct<=size?'遇见新朋友':'公主来啦！'):names[i]+'公主',
+function showCard(id){
+ const i=pool.indexOf(id);
+ panel(names[i]+'公主',
   '<div class="treasure">'+art(id,true)+'</div><p>'+series[Math.floor(i/16)]+'卡　✦　编号 '+String(i+1).padStart(2,'0')+'</p>'+
-  (milestone?'<button class="primary" id="watch">▶ 看公主来信</button>':'')+
-  '<button class="'+(milestone?'quiet':'primary')+'" id="continue">'+(earned?'下一题':'返回卡册')+'</button>','reveal');
- if(milestone)$('watch').onclick=()=>watch((me.correct/10-1)%3);
- $('continue').onclick=earned?close:album;
+  '<button class="primary" id="continue">返回卡册</button>','reveal');
+ $('continue').onclick=album;
 }
 function album(){
  const owned=pool.filter(id=>me.cards[id]);
@@ -172,8 +192,7 @@ async function start(){
  me=await call('me');sound=read(key+'audio')??true;soundIcon();
  const old=read(key+'question-v1');
  options=read(settings)||{mode:old?.mode||'add',max:old?.max||10,table:0};
- update();
- if(me.unopened)draw();else await next();
+ if(me.unopened)await draw();else {update();await next();}
 }
 start().catch(failure);
 
